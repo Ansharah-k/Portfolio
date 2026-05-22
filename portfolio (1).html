@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ansharah Khan — Full Stack Developer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Syne', 'sans-serif'],
+            body: ['DM Sans', 'sans-serif'],
+          },
+          colors: {
+            accent: '#C8F135',
+            dark: '#0D0D0D',
+            card: '#141414',
+            border: '#222222',
+            muted: '#666666',
+          },
+          animation: {
+            'fade-up': 'fadeUp 0.7s ease forwards',
+            'blink': 'blink 1s step-end infinite',
+          },
+          keyframes: {
+            fadeUp: {
+              '0%': { opacity: '0', transform: 'translateY(28px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            blink: {
+              '0%, 100%': { opacity: '1' },
+              '50%': { opacity: '0' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #0D0D0D;
+      color: #E8E8E8;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.3;
+    }
+
+    /* Glow blob */
+    .hero-glow {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(200, 241, 53, 0.07) 0%, transparent 70%);
+      border-radius: 50%;
+      right: -100px;
+      top: -100px;
+      pointer-events: none;
+    }
+
+    /* Nav */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(13, 13, 13, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #1a1a1a;
+    }
+
+    /* Skill pill */
+    .skill-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border: 1px solid #2a2a2a;
+      border-radius: 999px;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      color: #aaa;
+      background: #141414;
+      transition: all 0.2s ease;
+      letter-spacing: 0.02em;
+    }
+    .skill-pill:hover {
+      border-color: #C8F135;
+      color: #C8F135;
+      background: rgba(200, 241, 53, 0.05);
+    }
+
+    /* Project card */
+    .project-card {
+      background: #141414;
+      border: 1px solid #1e1e1e;
+      border-radius: 16px;
+      padding: 28px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .project-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #C8F135, transparent);
+      transform: scaleX(0);
+      transition: transform 0.4s ease;
+    }
+    .project-card:hover {
+      border-color: #2a2a2a;
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    .project-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    /* Section reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Typing cursor */
+    .cursor {
+      display: inline-block;
+      width: 3px;
+      height: 1em;
+      background: #C8F135;
+      margin-left: 4px;
+      vertical-align: text-bottom;
+      animation: blink 1s step-end infinite;
+    }
+
+    /* Nav link */
+    .nav-link {
+      font-size: 14px;
+      color: #888;
+      transition: color 0.2s;
+      text-decoration: none;
+    }
+    .nav-link:hover { color: #E8E8E8; }
+
+    /* Hire me button */
+    .hire-btn {
+      background: #C8F135;
+      color: #0D0D0D;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .hire-btn:hover {
+      background: #d4f54a;
+      transform: scale(1.03);
+    }
+
+    /* Primary button */
+    .btn-primary {
+      background: #C8F135;
+      color: #0D0D0D;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 14px 28px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary:hover {
+      background: #d4f54a;
+      transform: translateY(-2px);
+    }
+
+    /* Secondary button */
+    .btn-secondary {
+      color: #E8E8E8;
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 13px 28px;
+      border-radius: 999px;
+      border: 1px solid #333;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-secondary:hover {
+      border-color: #666;
+      transform: translateY(-2px);
+    }
+
+    /* Contact input */
+    .contact-input {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 14px 18px;
+      color: #E8E8E8;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .contact-input:focus {
+      border-color: #C8F135;
+    }
+    .contact-input::placeholder { color: #444; }
+
+    /* Section label */
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #C8F135;
+      margin-bottom: 16px;
+    }
+    .section-label::before {
+      content: '';
+      display: block;
+      width: 20px;
+      height: 1px;
+      background: #C8F135;
+    }
+
+    /* Timeline dot */
+    .timeline-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #C8F135;
+      flex-shrink: 0;
+      margin-top: 6px;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #0D0D0D; }
+    ::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 4px; }
+
+    /* Mobile menu */
+    #mobile-menu {
+      display: none;
+    }
+    #mobile-menu.open {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="#home" class="font-display font-800 text-xl text-white" style="font-weight:800;">
+        Ansharah<span style="color:#C8F135;">.</span>
+      </a>
+
+      <!-- Desktop Nav -->
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#home" class="nav-link">Home</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#skills" class="nav-link">Skills</a>
+        <a href="#projects" class="nav-link">Projects</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </div>
+
+      <div class="hidden md:flex items-center gap-4">
+        <a href="mailto:ansharahkhan81@gmail.com" class="hire-btn">Hire Me</a>
+      </div>
+
+      <!-- Mobile hamburger -->
+      <button id="menu-toggle" class="md:hidden flex flex-col gap-1.5 p-2" onclick="toggleMenu()">
+        <span class="block w-5 h-0.5 bg-white transition-all" id="bar1"></span>
+        <span class="block w-5 h-0.5 bg-white transition-all" id="bar2"></span>
+        <span class="block w-5 h-0.5 bg-white transition-all" id="bar3"></span>
+      </button>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="flex-col px-6 pb-6 gap-4 border-t border-[#1a1a1a]">
+      <a href="#home" class="nav-link pt-4 block" onclick="toggleMenu()">Home</a>
+      <a href="#about" class="nav-link block" onclick="toggleMenu()">About</a>
+      <a href="#skills" class="nav-link block" onclick="toggleMenu()">Skills</a>
+      <a href="#projects" class="nav-link block" onclick="toggleMenu()">Projects</a>
+      <a href="#contact" class="nav-link block" onclick="toggleMenu()">Contact</a>
+      <a href="mailto:ansharahkhan81@gmail.com" class="hire-btn mt-2 inline-block">Hire Me</a>
+    </div>
+  </nav>
+
+
+  <!-- HERO SECTION -->
+  <section id="home" class="relative min-h-screen flex items-center pt-20 overflow-hidden">
+    <div class="hero-glow"></div>
+    <div class="max-w-6xl mx-auto px-6 py-24 w-full">
+      <div style="animation: fadeUp 0.7s ease 0.1s both;">
+        <p class="text-sm font-body text-[#888] mb-6 tracking-widest uppercase" style="font-family:'Syne',sans-serif; font-size:13px; letter-spacing:0.12em;">
+          Hey there, I'm
+        </p>
+      </div>
+
+      <div style="animation: fadeUp 0.7s ease 0.2s both;">
+        <h1 class="font-display text-[clamp(3.5rem,10vw,8rem)] font-extrabold leading-none text-white mb-4 tracking-tight">
+          Ansharah
+        </h1>
+      </div>
+
+      <div style="animation: fadeUp 0.7s ease 0.35s both;">
+        <h2 class="font-display text-[clamp(1.5rem,4vw,3rem)] font-semibold mb-8" style="color:#555;">
+          <span id="typed-text">Full Stack Developer</span><span class="cursor"></span>
+        </h2>
+      </div>
+
+      <div style="animation: fadeUp 0.7s ease 0.5s both;" class="max-w-xl">
+        <p class="text-[#888] text-lg leading-relaxed mb-10 font-body">
+          I build fast, clean frontends with <span class="text-white font-medium">Next.js</span> and create intelligent
+          <span class="text-white font-medium">Agentic AI</span> systems using Claude, n8n, MCP, and the OpenAI Agents SDK.
+        </p>
+      </div>
+
+      <div style="animation: fadeUp 0.7s ease 0.65s both;" class="flex flex-wrap gap-4">
+        <a href="#projects" class="btn-primary">
+          View My Work
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+        <a href="#contact" class="btn-secondary">
+          Let's Talk
+        </a>
+      </div>
+
+      <!-- Stats row -->
+      <div style="animation: fadeUp 0.7s ease 0.8s both;" class="mt-20 flex flex-wrap gap-10">
+        <div>
+          <p class="font-display text-3xl font-bold text-white">4+</p>
+          <p class="text-[#555] text-sm mt-1">Projects Built</p>
+        </div>
+        <div class="w-px bg-[#1e1e1e] self-stretch hidden sm:block"></div>
+        <div>
+          <p class="font-display text-3xl font-bold text-white">2</p>
+          <p class="text-[#555] text-sm mt-1">Hackathons</p>
+        </div>
+        <div class="w-px bg-[#1e1e1e] self-stretch hidden sm:block"></div>
+        <div>
+          <p class="font-display text-3xl font-bold" style="color:#C8F135;">Open</p>
+          <p class="text-[#555] text-sm mt-1">To Work</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ABOUT SECTION -->
+  <section id="about" class="py-28 relative">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="grid md:grid-cols-2 gap-16 items-center">
+
+        <!-- Left: Text -->
+        <div class="reveal">
+          <span class="section-label">About Me</span>
+          <h2 class="font-display text-4xl md:text-5xl font-bold text-white mb-8 leading-tight">
+            Building the web,<br/>one line at a time.
+          </h2>
+          <p class="text-[#888] leading-relaxed mb-6 font-body">
+            I'm Ansharah Khan, a 19-year-old Full-Stack Developer from Karachi, Pakistan. I'm passionate about building modern, intelligent, and responsive web solutions that look great and solve real-world problems.
+          </p>
+          <p class="text-[#888] leading-relaxed mb-8 font-body">
+            I specialize in crafting seamless UI/UX designs, robust backend systems, and full-scale applications using Next.js, Tailwind CSS, and API integrations. Currently exploring Agentic AI, LLMs, and OpenAI SDKs to develop smart, autonomous tools.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <a href="https://github.com/Ansharah-k" target="_blank" class="btn-secondary text-sm" style="padding:10px 20px; font-size:14px;">
+              GitHub
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path d="M2 12L12 2M12 2H6M12 2v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+            <a href="mailto:ansharahkhan81@gmail.com" class="btn-secondary text-sm" style="padding:10px 20px; font-size:14px;">
+              Email Me
+            </a>
+          </div>
+        </div>
+
+        <!-- Right: Info cards -->
+        <div class="reveal" style="transition-delay:0.15s;">
+          <div class="space-y-4">
+
+            <div class="project-card" style="padding:20px 24px;">
+              <p class="text-[#555] text-xs uppercase tracking-widest font-display mb-1">Location</p>
+              <p class="text-white font-body">Karachi, Pakistan</p>
+            </div>
+
+            <div class="project-card" style="padding:20px 24px;">
+              <p class="text-[#555] text-xs uppercase tracking-widest font-display mb-1">Education</p>
+              <p class="text-white font-body">BS Software Engineering — Sir Syed University</p>
+              <p class="text-[#555] text-sm mt-1">2025 — Present</p>
+            </div>
+
+            <div class="project-card" style="padding:20px 24px;">
+              <p class="text-[#555] text-xs uppercase tracking-widest font-display mb-1">Focus Areas</p>
+              <p class="text-white font-body">Next.js · Agentic AI · Full Stack Development</p>
+            </div>
+
+            <div class="project-card" style="padding:20px 24px;">
+              <p class="text-[#555] text-xs uppercase tracking-widest font-display mb-1">Achievement</p>
+              <p class="text-white font-body">Built a fully responsive eCommerce UI in Next.js within 24 hours at a competitive hackathon (2025)</p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- SKILLS SECTION -->
+  <section id="skills" class="py-28 border-t border-[#1a1a1a]">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="reveal">
+        <span class="section-label">Skills</span>
+        <h2 class="font-display text-4xl md:text-5xl font-bold text-white mb-4 leading-tight">
+          My Tech Stack
+        </h2>
+        <p class="text-[#666] mb-14 max-w-lg font-body">Tools and technologies I work with to bring ideas to life.</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-16">
+
+        <!-- Frontend -->
+        <div class="reveal">
+          <p class="font-display text-xs uppercase tracking-widest text-[#555] mb-5">Frontend</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-pill">HTML & CSS</span>
+            <span class="skill-pill">JavaScript</span>
+            <span class="skill-pill">TypeScript</span>
+            <span class="skill-pill">Next.js</span>
+            <span class="skill-pill">Tailwind CSS</span>
+            <span class="skill-pill">React</span>
+          </div>
+        </div>
+
+        <!-- Backend & AI -->
+        <div class="reveal" style="transition-delay:0.1s;">
+          <p class="font-display text-xs uppercase tracking-widest text-[#555] mb-5">Backend & AI</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-pill">Python</span>
+            <span class="skill-pill">Agentic AI</span>
+            <span class="skill-pill">OpenAI SDK</span>
+            <span class="skill-pill">Claude API</span>
+            <span class="skill-pill">n8n</span>
+            <span class="skill-pill">MCP</span>
+          </div>
+        </div>
+
+        <!-- DevOps -->
+        <div class="reveal" style="transition-delay:0.15s;">
+          <p class="font-display text-xs uppercase tracking-widest text-[#555] mb-5">DevOps & Deployment</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-pill">Vercel</span>
+            <span class="skill-pill">Netlify</span>
+            <span class="skill-pill">Docker</span>
+            <span class="skill-pill">GitHub</span>
+          </div>
+        </div>
+
+        <!-- Soft Skills -->
+        <div class="reveal" style="transition-delay:0.2s;">
+          <p class="font-display text-xs uppercase tracking-widest text-[#555] mb-5">Languages & Soft Skills</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-pill">English — Fluent</span>
+            <span class="skill-pill">Urdu — Fluent</span>
+            <span class="skill-pill">Problem Solving</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- PROJECTS SECTION -->
+  <section id="projects" class="py-28 border-t border-[#1a1a1a]">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="reveal">
+        <span class="section-label">Projects</span>
+        <h2 class="font-display text-4xl md:text-5xl font-bold text-white mb-4 leading-tight">
+          Work & Projects
+        </h2>
+        <p class="text-[#666] mb-14 max-w-lg font-body">A selection of projects I've built — from full-stack apps to AI-powered tools.</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+
+        <!-- Project 1 -->
+        <div class="project-card reveal">
+          <div class="flex items-start justify-between mb-4">
+            <span class="text-xs font-display uppercase tracking-widest" style="color:#C8F135;">Full Stack</span>
+            <a href="#" class="text-[#444] hover:text-white transition-colors">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M2 14L14 2M14 2H8M14 2v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </div>
+          <h3 class="font-display text-xl font-bold text-white mb-3">Quizify</h3>
+          <p class="text-[#888] text-sm leading-relaxed font-body mb-6">
+            A full-stack quiz web app covering 7 programming languages with user authentication, MCQ-based assessments, and a comprehensive scoring system.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-pill" style="font-size:12px; padding:4px 10px;">Next.js</span>
+            <span class="skill-pill" style="font-size:12px; padding:4px 10px;">TypeScript</span>
+            <span class="skill-pill" style="font-size:12px; padding:4px 10px;">Auth</span>
+          </div>
+        </div>
+
+        <!-- Project 2 -->
+        <div class="project-card reveal" style="transition-delay:0.1s;">
+          <div class="flex items-start justify-between mb-4">
+            <span class="text-xs font-display uppercase tracking-widest" style="color:#C8F135;">E-Commerce</span>
+            <a href="#" class="text-[#444] hover:text-white transition-colors">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M2 14L14 2M14 2H8M14 2v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </div>
+          <h3 class="font-display text-xl font-bold text-white mb-3">Furniro</h3>
+          <p class="text-[#888] text-sm leading-relaxed font-body mb-6">
+            A responsive furniture e-commerce website built with Next.js featuring dynamic product pages, a modern UI, and deployed live on Netlify.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-pill" style="font-size:12px; padding:4px 10px;">Next.js</span>
+            <span class="skill-pill" style="font-size:12px; padding:4px 10px;">Tailwind CSS</span>
+            <span class="skill-pill" style="font-size:12px; padding:4px 10px;">Netlify</span>
+          </div>
+        </div>
+
+        <!-- Project 3 -->
+        <div class="project-card reveal" style="transition-delay:0.15s;">
+          <div class="flex items-start justify-between mb-4">
+            <span class="text-xs font-display uppercase tracking-widest" style="color:#C8F135;">Hackathon · AI</span>
+            <a href="https://github.com/Ansharah-k" target="_blank" class="text-[#444] hover:text-white transition-colors">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M2 14L14 2M14 2H8M14 2v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </div>
+          <h3 class="font-display text-xl font-bold text-white mb-3">Console Todo App</h3>
+          <p class="text-[#888] text-sm leading-relaxed font-body mb-6">
+            A CLI-based task management app built with Python featuring full CRUD operations, task prioritization, categories, due dates, and recurring rules. Built with an AI-assisted workflow using Qwen Code.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-pill" style="font-size:12px; padding:4px 10px;">Python</span>
+            <span class="skill-pill" style="font-size:12px; padding:4px 10px;">Qwen Code</span>
+            <span class="skill-pill" style="font-size:12px; padding:4px 10px;">CLI</span>
+          </div>
+        </div>
+
+        <!-- Project 4 -->
+        <div class="project-card reveal" style="transition-delay:0.2s;">
+          <div class="flex items-start justify-between mb-4">
+            <span class="text-xs font-display uppercase tracking-widest" style="color:#C8F135;">Frontend</span>
+            <a href="https://github.com/Ansharah-k" target="_blank" class="text-[#444] hover:text-white transition-colors">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M2 14L14 2M14 2H8M14 2v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </div>
+          <h3 class="font-display text-xl font-bold text-white mb-3">Interactive Resume</h3>
+          <p class="text-[#888] text-sm leading-relaxed font-body mb-6">
+            A responsive personal resume webpage with a structured two-column layout and interactive skill visibility toggle using TypeScript. Built as a hackathon milestone project.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-pill" style="font-size:12px; padding:4px 10px;">HTML</span>
+            <span class="skill-pill" style="font-size:12px; padding:4px 10px;">CSS</span>
+            <span class="skill-pill" style="font-size:12px; padding:4px 10px;">TypeScript</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- EDUCATION SECTION -->
+  <section id="education" class="py-28 border-t border-[#1a1a1a]">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="reveal">
+        <span class="section-label">Education</span>
+        <h2 class="font-display text-4xl md:text-5xl font-bold text-white mb-14 leading-tight">
+          Academic Background
+        </h2>
+      </div>
+
+      <div class="max-w-2xl space-y-0">
+
+        <!-- Item 1 -->
+        <div class="reveal flex gap-6 pb-10 relative">
+          <div class="flex flex-col items-center">
+            <div class="timeline-dot mt-1"></div>
+            <div class="w-px flex-1 bg-[#1e1e1e] mt-2"></div>
+          </div>
+          <div>
+            <p class="text-[#555] text-sm font-display uppercase tracking-widest mb-1">2023</p>
+            <h3 class="font-display text-xl font-bold text-white mb-1">Matriculation</h3>
+            <p class="text-[#888] font-body">Karachi City Public School</p>
+          </div>
+        </div>
+
+        <!-- Item 2 -->
+        <div class="reveal flex gap-6 pb-10 relative" style="transition-delay:0.1s;">
+          <div class="flex flex-col items-center">
+            <div class="timeline-dot mt-1"></div>
+            <div class="w-px flex-1 bg-[#1e1e1e] mt-2"></div>
+          </div>
+          <div>
+            <p class="text-[#555] text-sm font-display uppercase tracking-widest mb-1">2023 — 2025</p>
+            <h3 class="font-display text-xl font-bold text-white mb-1">Intermediate</h3>
+            <p class="text-[#888] font-body">Khatoon-e-Pakistan Govt. College for Women</p>
+          </div>
+        </div>
+
+        <!-- Item 3 -->
+        <div class="reveal flex gap-6" style="transition-delay:0.2s;">
+          <div class="flex flex-col items-center">
+            <div class="timeline-dot mt-1" style="background:#C8F135; box-shadow:0 0 12px rgba(200,241,53,0.4);"></div>
+          </div>
+          <div>
+            <p class="font-display text-xs uppercase tracking-widest mb-1" style="color:#C8F135;">2025 — Present</p>
+            <h3 class="font-display text-xl font-bold text-white mb-1">BS Software Engineering</h3>
+            <p class="text-[#888] font-body">Sir Syed University of Engineering & Technology</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- CONTACT SECTION -->
+  <section id="contact" class="py-28 border-t border-[#1a1a1a]">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="grid md:grid-cols-2 gap-16">
+
+        <!-- Left -->
+        <div class="reveal">
+          <span class="section-label">Contact</span>
+          <h2 class="font-display text-4xl md:text-5xl font-bold text-white mb-6 leading-tight">
+            Let's build something great.
+          </h2>
+          <p class="text-[#888] leading-relaxed mb-10 font-body">
+            Whether you have a project in mind or just want to chat about tech and AI — my inbox is always open.
+          </p>
+
+          <div class="space-y-4">
+            <a href="mailto:ansharahkhan81@gmail.com" class="flex items-center gap-4 group">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#1a1a1a; border:1px solid #2a2a2a;">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M2 4h12v9H2V4zm0 0l6 5 6-5" stroke="#888" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span class="text-[#888] group-hover:text-white transition-colors font-body">ansharahkhan81@gmail.com</span>
+            </a>
+
+            <a href="tel:+923460213377" class="flex items-center gap-4 group">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#1a1a1a; border:1px solid #2a2a2a;">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M3 2h3l1 3-1.5 1.5a9.1 9.1 0 003 3L10 8l3 1v3a1 1 0 01-1 1A12 12 0 012 3a1 1 0 011-1z" stroke="#888" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span class="text-[#888] group-hover:text-white transition-colors font-body">+92 346 0213377</span>
+            </a>
+
+            <a href="https://github.com/Ansharah-k" target="_blank" class="flex items-center gap-4 group">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#1a1a1a; border:1px solid #2a2a2a;">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M8 1a7 7 0 00-2.213 13.638c.35.064.478-.152.478-.337v-1.18c-1.944.422-2.352-.938-2.352-.938-.317-.806-.774-1.02-.774-1.02-.633-.433.048-.424.048-.424.7.049 1.068.718 1.068.718.622 1.066 1.632.758 2.03.58.063-.45.243-.758.442-.932-1.55-.176-3.18-.775-3.18-3.45 0-.762.272-1.385.718-1.874-.072-.176-.311-.886.068-1.847 0 0 .586-.188 1.92.716A6.67 6.67 0 018 5.878c.593.003 1.19.08 1.748.235 1.332-.904 1.917-.716 1.917-.716.38.961.14 1.671.07 1.847.447.489.717 1.112.717 1.874 0 2.682-1.633 3.271-3.188 3.443.25.216.474.642.474 1.294v1.919c0 .187.127.405.482.337A7.001 7.001 0 008 1z" fill="#888"/>
+                </svg>
+              </div>
+              <span class="text-[#888] group-hover:text-white transition-colors font-body">github.com/Ansharah-k</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right: Form -->
+        <div class="reveal" style="transition-delay:0.15s;">
+          <form onsubmit="handleSubmit(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-display uppercase tracking-widest text-[#555] mb-2">Name</label>
+              <input type="text" placeholder="Your name" class="contact-input" required />
+            </div>
+            <div>
+              <label class="block text-xs font-display uppercase tracking-widest text-[#555] mb-2">Email</label>
+              <input type="email" placeholder="your@email.com" class="contact-input" required />
+            </div>
+            <div>
+              <label class="block text-xs font-display uppercase tracking-widest text-[#555] mb-2">Message</label>
+              <textarea placeholder="What's on your mind?" rows="5" class="contact-input resize-none" required></textarea>
+            </div>
+            <button type="submit" class="btn-primary w-full justify-center">
+              Send Message
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M2 8h12M8 2l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- FOOTER -->
+  <footer class="border-t border-[#1a1a1a] py-8">
+    <div class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+      <p class="font-display font-bold text-white" style="font-weight:800;">
+        Ansharah<span style="color:#C8F135;">.</span>
+      </p>
+      <p class="text-[#444] text-sm font-body">
+        &copy; 2025 Ansharah Khan. All rights reserved.
+      </p>
+      <div class="flex gap-6">
+        <a href="mailto:ansharahkhan81@gmail.com" class="text-[#444] hover:text-white text-sm transition-colors font-body">Email</a>
+        <a href="https://github.com/Ansharah-k" target="_blank" class="text-[#444] hover:text-white text-sm transition-colors font-body">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- SCRIPTS -->
+  <script>
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(el => {
+        if (el.isIntersecting) {
+          el.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Typing effect
+    const roles = ['Full Stack Developer', 'Next.js Engineer', 'Agentic AI Developer', 'Frontend Developer'];
+    let roleIndex = 0;
+    let charIndex = 0;
+    let deleting = false;
+    const el = document.getElementById('typed-text');
+
+    function typeEffect() {
+      const current = roles[roleIndex];
+      if (!deleting) {
+        el.textContent = current.substring(0, charIndex + 1);
+        charIndex++;
+        if (charIndex === current.length) {
+          deleting = true;
+          setTimeout(typeEffect, 2000);
+          return;
+        }
+      } else {
+        el.textContent = current.substring(0, charIndex - 1);
+        charIndex--;
+        if (charIndex === 0) {
+          deleting = false;
+          roleIndex = (roleIndex + 1) % roles.length;
+        }
+      }
+      setTimeout(typeEffect, deleting ? 60 : 90);
+    }
+    typeEffect();
+
+    // Mobile menu toggle
+    function toggleMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('open');
+    }
+
+    // Form submit
+    function handleSubmit(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"]');
+      btn.textContent = 'Sent!';
+      btn.style.background = '#22c55e';
+      setTimeout(() => {
+        btn.innerHTML = 'Send Message <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 8h12M8 2l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        btn.style.background = '';
+        e.target.reset();
+      }, 2500);
+    }
+
+    // Active nav link on scroll
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-link');
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(s => {
+        if (window.scrollY >= s.offsetTop - 120) {
+          current = s.getAttribute('id');
+        }
+      });
+      navLinks.forEach(link => {
+        link.style.color = link.getAttribute('href') === '#' + current ? '#E8E8E8' : '';
+      });
+    });
+  </script>
+
+</body>
+</html>
